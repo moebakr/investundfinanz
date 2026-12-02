@@ -14,11 +14,11 @@ Läuft komplett im Browser (auch offline als Web-App auf dem iPhone), ohne Serve
 - **Probeklausur** – Kurztest (20 Min.) und Prüfungssimulation (90 Min.) mit Auswertung.
 - **Gamification** – XP, 10 Level, 19 Abzeichen, Serien, Konfetti und ein 25/5-Fokus-Timer.
 - **Kursmaterial** – alle 26 PDFs (Skript, Aufgabenblätter, Lösungen) im Ordner `material/`; Fundstellen in Rechenfällen und Karteikarten springen direkt auf die passende Seite.
-- **Anmeldung** – ein einfaches Profil als Sichtschutz (keine echte Zugangssicherung, die Dateien sind öffentlich erreichbar).
-- **Sicherung** – Fortschritt per Code oder Datei auf ein anderes Gerät übertragen.
+- **Profil & Synchronisierung** – Anmeldung gegen Supabase; der Lernstand ist ans Profil gebunden und auf allen Geräten gleich (offline gelernt wird später zusammengeführt). Die PDFs selbst sind öffentlich erreichbar.
+- **Sicherung** – zusätzlich Export/Import per Code oder Datei.
 
 ## Veröffentlichen mit GitHub Pages
 
 Settings → Pages → *Deploy from a branch* → Branch `main`, Ordner `/ (root)`.
 
-Der Lernstand liegt im `localStorage` des jeweiligen Browsers.
+Der Lernstand liegt lokal im Browser (offline-fähig) und wird über die Supabase-Funktionen `fa_login`, `fa_pull`, `fa_push` und `fa_logout` synchronisiert. Die Tabellen sind per RLS gesperrt; nur diese Funktionen sind öffentlich aufrufbar.

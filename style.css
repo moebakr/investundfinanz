@@ -70,3 +70,9 @@ a.profile{color:inherit}a.profile:hover b{text-decoration:underline}
 .srclinks{display:flex;flex-direction:column;align-items:flex-start;gap:7px;margin-top:9px}.srclinks>span{font-size:.86rem;color:var(--muted)}.srclink{display:inline-flex;align-items:center;gap:3px;color:#5a4485;font-weight:600;font-size:.86rem;text-decoration:underline;text-decoration-color:#cdbfe6;text-underline-offset:3px}.srclink:hover{text-decoration-color:currentColor}.srclink.small{font-size:.76rem;margin-top:10px}
 .srcbox{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}.srcbox>b{display:flex;align-items:center;gap:6px;font-size:.9rem}
 @media(max-width:570px){.docrow details{padding-left:18px}.loginbox{padding:26px 20px 20px}}
+.syncchip{display:inline-flex;align-items:center;gap:6px;border:1px solid #dde3ee;background:#f2f5fa;color:#43577a;border-radius:999px;padding:6px 11px;font-size:.8rem;font-weight:650;min-height:32px}.syncchip.pending,.syncchip.saving{color:#6a5a2a;background:#fbf4e3;border-color:#efe1bd}.syncchip.offline,.syncchip.error{color:#8c2f25;background:#fbe9e6;border-color:#f2cbc5}.syncchip.saving svg{animation:pulse 1s ease-in-out infinite}@keyframes pulse{50%{opacity:.35}}
+.loginbox .btn:disabled{opacity:.7;cursor:progress}
+@media(max-width:960px){.syncchip span{display:none}.syncchip{padding:6px 8px}}
+.crumb strong,.crumb span,.today,.focuschip,.xp,.streak,.syncchip{white-space:nowrap}
+@media(max-width:1180px){.today{display:none}.syncchip span{display:none}.syncchip{padding:6px 8px}}
+@media(max-width:1000px){.focuschip small{display:none}}
