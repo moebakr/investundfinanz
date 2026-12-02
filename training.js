@@ -19,7 +19,7 @@ function practice(){
  ${p.hint&&!finished?`<div class="feedback note"><b>Ansatz</b><p>${esc(st.hint)}</p></div>`:""}
  ${finished?`<div class="feedback ${p.ok?"good":"note"} pop" role="status"><b>${icon(p.ok?"check":"bulb",17)} ${p.ok?(firstTry?praise[(s.index+s.variant)%praise.length]+" · +5 XP":"Richtig – mit Unterstützung"):"Musterlösung"} · ${esc(answer(st))}</b><p>${esc(st.formula)}</p></div><div class="actions">${btn("nextstep",s.index+1===a.steps.length?"Runde auswerten":"Nächster Schritt","btn primary")}</div>`:
  `<div class="actions">${btn("checkstep","Antwort prüfen","btn primary","check")}${!p.hint?btn("hint","Hinweis","btn soft","bulb"):""}${p.hint||p.mistakes?btn("reveal","Lösung ansehen","textlink"):""}</div>`}</article>
- <aside class="panel notebox"><div class="iconchip lavender">${icon("book")}</div><h3>Dein Rechenweg</h3><p>${esc(m.method)}</p><details><summary>Im Skript nachschlagen</summary><p>${esc(m.source)}</p></details><div class="saved">${icon("save",15)} Automatisch gespeichert</div></aside></div>`;
+ <aside class="panel notebox"><div class="iconchip lavender">${icon("book")}</div><h3>Dein Rechenweg</h3><p>${esc(m.method)}</p><details><summary>Im Skript nachschlagen</summary>${F.srcLinks(m.source)}</details><div class="saved">${icon("save",15)} Automatisch gespeichert</div></aside></div>`;
 }
 function result(s,m,a){const next=F.planNext&&F.planNext(),r=record(m.id),own=s.parts.filter(p=>p.ok&&!p.hint&&!p.mistakes&&!p.revealed).length,pl=F.todayPlan(),l=F.dl();
  const nextBtn=next?btn(F.taskRoute(next).act,next.kind==="case"?"Weiter im Plan":"Weiter: "+F.taskTitle(next),"btn primary","play"):link("home","Zum Tagesplan","btn primary","overview");

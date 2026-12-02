@@ -13,6 +13,8 @@ Läuft komplett im Browser (auch offline als Web-App auf dem iPhone), ohne Serve
 - **Karteikarten** – ~100 Karten aus Skript und Wiederholungsfragen, Leitner-System mit drei Fächern.
 - **Probeklausur** – Kurztest (20 Min.) und Prüfungssimulation (90 Min.) mit Auswertung.
 - **Gamification** – XP, 10 Level, 19 Abzeichen, Serien, Konfetti und ein 25/5-Fokus-Timer.
+- **Kursmaterial** – alle 26 PDFs (Skript, Aufgabenblätter, Lösungen) im Ordner `material/`; Fundstellen in Rechenfällen und Karteikarten springen direkt auf die passende Seite.
+- **Anmeldung** – ein einfaches Profil als Sichtschutz (keine echte Zugangssicherung, die Dateien sind öffentlich erreichbar).
 - **Sicherung** – Fortschritt per Code oder Datei auf ein anderes Gerät übertragen.
 
 ## Veröffentlichen mit GitHub Pages
