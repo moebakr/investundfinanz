@@ -6,8 +6,9 @@ Läuft komplett im Browser (auch offline als Web-App auf dem iPhone), ohne Serve
 ## Was drin ist
 
 - **Heute** – Countdown bis zur Klausur, Tagesziel mit Fortschrittsring und eine konkrete Aufgabenliste.
-- **Dynamischer Lernplan** – beim ersten Öffnen eines Tages wird die gesamte offene Arbeit
-  (Rechenfälle, Karteikarten, Probeklausuren) auf die verbleibenden Lerntage verteilt.
+- **Geführter Lernpfad** – 23 Stationen in der Reihenfolge des Skripts. Jede Station: Lektion (Verstehen) → Karteikarten (Einprägen) → Rechenfälle (Anwenden). Rechenfälle kommen erst, wenn Lektion und Karten sitzen; Wiederholungen werden automatisch eingestreut.
+- **Dynamischer Lernplan** – beim ersten Öffnen eines Tages wird die offene Lernzeit
+  (Lernpfad, Festigen, Prüfungssimulation) auf die verbleibenden Lerntage verteilt.
   Bleibt etwas liegen, verteilt der nächste Tag automatisch neu.
 - **Rechentraining** – 37 Rechenfälle mit Schritt-für-Schritt-Prüfung, Hinweisen und wechselnden Zahlenvarianten.
 - **Karteikarten** – ~100 Karten aus Skript und Wiederholungsfragen, Leitner-System mit drei Fächern.

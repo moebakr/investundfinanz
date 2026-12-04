@@ -9,14 +9,14 @@ const btn=(a,t,cls="btn",icn="")=>`<button type="button" class="${cls}" data-act
 const link=(route,t,cls="btn",icn="")=>`<a class="${cls}" href="#${esc(route)}">${icn?icon(icn,17):""}${esc(t)}</a>`;
 const tabl=(t)=>!t?"":`<div class="tablewrap" tabindex="0" aria-label="Wertetabelle"><table><thead><tr>${t.heads.map(c=>`<th scope="col">${esc(c)}</th>`).join("")}</tr></thead><tbody>${t.rows.map(row=>`<tr>${row.map(c=>`<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
 // Navigation: [Route, Name, Icon, Gruppe]
-const navs=[["home","Heute","overview",0],["plan","Lernplan","calendar",0],["training","Rechentraining","calc",0],["karten","Karteikarten","cards",0],["pruefung","Probeklausur","exam",0],["fehler","Wiederholen","review",0],["pfad","Lernpfad","path",1],["formeln","Formelsammlung","book",1],["quellen","Kursmaterial","folder",1],["erfolge","Erfolge","trophy",1],["einstellungen","Einstellungen","gear",1]];
+const navs=[["home","Heute","overview",0],["pfad","Lernpfad","path",0],["karten","Karteikarten","cards",0],["training","Rechentraining","calc",0],["pruefung","Probeklausur","exam",0],["plan","Lernplan","calendar",1],["fehler","Wiederholen","review",1],["formeln","Formelsammlung","book",1],["quellen","Kursmaterial","folder",1],["erfolge","Erfolge","trophy",1],["einstellungen","Einstellungen","gear",1]];
 const byId=id=>window.F.modules.find(m=>m.id===id);
 const key="finanzatelier-v1";
 const defaults=()=>({version:2,xp:0,records:{},days:{},practice:null,exam:null,results:[],counter:0,
- cards:{},cardSession:null,plan:{},daylog:{},badges:{},combo:0,bestCombo:0,focus:null,
+ cards:{},cardSession:null,plan:{},daylog:{},badges:{},lessons:{},guide:{n:0,lastReview:0,cur:null,done:{}},combo:0,bestCombo:0,focus:null,
  stats:{rounds:0,cleanRounds:0,cardsSeen:0,cardsRight:0,focus:0,early:false,late:false},
  settings:{name:"Astrid",examDate:"2026-12-07",intro:true}});
-function normalize(saved){saved=saved&&typeof saved==="object"?saved:{};const s=Object.assign(defaults(),saved);s.settings={...defaults().settings,...(saved.settings||{})};s.stats={...defaults().stats,...(saved.stats||{})};for(const k of ["cards","plan","daylog","badges","records","days"])if(!s[k]||typeof s[k]!=="object")s[k]={};if(!Array.isArray(s.results))s.results=[];return s}
+function normalize(saved){saved=saved&&typeof saved==="object"?saved:{};const s=Object.assign(defaults(),saved);s.settings={...defaults().settings,...(saved.settings||{})};s.stats={...defaults().stats,...(saved.stats||{})};for(const k of ["cards","plan","daylog","badges","records","days","lessons"])if(!s[k]||typeof s[k]!=="object")s[k]={};if(!s.guide||typeof s.guide!=="object")s.guide={n:0,lastReview:0,cur:null,done:{}};if(!s.guide.done)s.guide.done={};if(!Array.isArray(s.results))s.results=[];return s}
 let state=defaults(),storageOK=true;
 try{state=normalize(JSON.parse(localStorage.getItem(key)||"{}"))}catch{}
 /* Zustand in-place ersetzen (alle Module halten dieselbe Referenz) – z. B. nach Synchronisierung */
@@ -31,7 +31,7 @@ const mastered=id=>record(id).wins>=2&&!record(id).weak;
 const due=id=>record(id).attempts>0&&(record(id).weak||Number(record(id).due)<=Date.now());
 const seed=(id)=>record(id).attempts;
 function log(id,variant,clean,score){const r=record(id);r.attempts++;if(clean&&!r.seeds.includes(variant)){r.wins++;r.seeds.push(variant)}if(!clean){r.wins=0;r.seeds=[]}r.weak=!clean;r.last=Date.now();r.due=Date.now()+(clean?(r.wins>=2?7:2):0)*86400000;state.records[id]=r;
- touch();const l=dl();l.rounds++;l.mods.push(id);state.stats.rounds++;if(clean)state.stats.cleanRounds++;
+ touch();const l=dl();l.rounds++;l.mods.push(id);if(window.F.credit&&window.F.roundMin)window.F.credit(window.F.roundMin(id));state.stats.rounds++;if(clean)state.stats.cleanRounds++;
  if(window.F.gain)window.F.gain(score);else state.xp+=score;save();if(window.F.afterActivity)window.F.afterActivity()}
 function parseNum(value){let t=String(value??"").trim().replace(/[\s ]/g,"").replace(/−/g,"-");if(/^[+-]?\d{1,3}(\.\d{3})+(,\d+)?$/.test(t)&&(!/^[+-]?0\./.test(t)))t=t.replaceAll(".","");if(!/^[+-]?(?:\d+(?:[.,]\d+)?|[.,]\d+)$/.test(t))return NaN;return Number(t.replace(",","."))}
 const correct=(step,value)=>step.options?String(value)===String(step.answer):Number.isFinite(parseNum(value))&&Math.abs(parseNum(value)-step.answer)<=step.tol+1e-8;
@@ -39,6 +39,6 @@ const answer=st=>st.options?st.options[st.answer]:`${F.de(st.answer,st.unit==="F
 const formatVal=(st,value)=>value==null||value===""?"Keine Antwort":st.options?st.options[Number(value)]??"Keine Antwort":`${value} ${st.unit}`;
 function order(step,variant,index){const a=step.options.map((_,i)=>i),off=((variant+index+1)%a.length+a.length)%a.length;return [...a.slice(off),...a.slice(0,off)]}
 const field=(st,value,id,variant,index,disabled=false)=>st.options?`<div class="choices">${order(st,variant,index).map(k=>`<label class="choice"><input type="radio" name="${esc(id)}" value="${k}" data-field="${esc(id)}" ${String(value)===String(k)?"checked":""} ${disabled?"disabled":""}><span>${esc(st.options[k])}</span></label>`).join("")}</div>`:`<label class="answerinput"><span class="sr">Antwort zu ${esc(st.label)}</span><input id="${esc(id)}" data-field="${esc(id)}" type="text" inputmode="decimal" autocomplete="off" placeholder="Dein Ergebnis" value="${esc(value??"")}" ${disabled?"disabled":""}><button type="button" class="signbtn" data-act="sign/${esc(id)}" aria-label="Vorzeichen wechseln" ${disabled?"disabled":""}>±</button><b>${esc(st.unit)}</b></label>`;
-const names={home:"Heute",plan:"Lernplan",pfad:"Lernpfad",training:"Rechentraining",karten:"Karteikarten",pruefung:"Probeklausur",fehler:"Wiederholen",formeln:"Formelsammlung",quellen:"Kursmaterial",erfolge:"Erfolge",einstellungen:"Einstellungen",aufgabe:"Rechentraining",thema:"Lernpfad",klausur:"Probeklausur",auswertung:"Auswertung",einheit:"Rechentraining",installation:"Web-App einrichten"};
+const names={home:"Heute",plan:"Lernplan",pfad:"Lernpfad",lektion:"Lektion",station:"Lernpfad",training:"Rechentraining",karten:"Karteikarten",pruefung:"Probeklausur",fehler:"Wiederholen",formeln:"Formelsammlung",quellen:"Kursmaterial",erfolge:"Erfolge",einstellungen:"Einstellungen",aufgabe:"Rechentraining",thema:"Lernpfad",klausur:"Probeklausur",auswertung:"Auswertung",einheit:"Rechentraining",installation:"Web-App einrichten"};
 Object.assign(window.F,{icon,esc,brand,btn,link,tabl,navs,byId,state,save,day,dl,touch,record,mastered,due,seed,log,parseNum,correct,answer,formatVal,field,names,defaults,storageKey:key,replaceState});
 })();

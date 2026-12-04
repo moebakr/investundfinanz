@@ -20,6 +20,9 @@ function gain(n){if(!n)return;const before=level().n;state.xp+=n;dl().xp+=n;cons
 /* ---------- Abzeichen ---------- */
 const lastLang=()=>state.results.filter(r=>r.mode==="lang").map(r=>r.earned/r.points);
 const BADGES=[
+ ["station1","Erste Station","Die erste Station des Lernpfads durchlaufen.","flag",()=>F.pathStats&&F.pathStats().done>=1],
+ ["station12","Halber Pfad","Zwölf Stationen des Lernpfads durchlaufen.","path",()=>F.pathStats&&F.pathStats().done>=12],
+ ["stationall","Pfad komplett","Alle Stationen des Lernpfads durchlaufen.","trophy",()=>F.pathStats&&F.pathStats().done>=F.pathStats().total],
  ["start","Erster Schritt","Die erste Rechenrunde abgeschlossen.","play",()=>state.stats.rounds>=1],
  ["clean","Fehlerfrei","Eine Runde komplett ohne Hilfe gelöst.","check",()=>state.stats.cleanRounds>=1],
  ["clean10","Rechenprofi","Zehn Runden ohne Hilfe gelöst.","calc",()=>state.stats.cleanRounds>=10],

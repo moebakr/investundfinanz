@@ -124,45 +124,49 @@ const remaining=()=>CARDS.reduce((n,c)=>n+MAXBOX-Math.min(MAXBOX,st(c.id).box),0
 function stats(topic=null){const list=CARDS.filter(c=>topic==null||c.t===topic);const now=Date.now();return {total:list.length,secure:list.filter(c=>st(c.id).box>=MAXBOX).length,learning:list.filter(c=>st(c.id).seen&&st(c.id).box<MAXBOX).length,fresh:list.filter(c=>!st(c.id).seen).length,due:list.filter(c=>st(c.id).seen&&st(c.id).box<MAXBOX&&st(c.id).due<=now).length,progress:list.reduce((n,c)=>n+Math.min(MAXBOX,st(c.id).box),0)/(list.length*MAXBOX||1)}}
 function queue(topic,size){const now=Date.now(),pool=CARDS.filter(c=>topic==null||c.t===topic),s=c=>st(c.id);
  const dueNow=pool.filter(c=>s(c).seen&&s(c).box<MAXBOX&&s(c).due<=now).sort((a,b)=>s(a).due-s(b).due);
- const fresh=pool.filter(c=>!s(c).seen);
+ const learnedSt=c=>{const st=F.cardStation&&F.cardStation(c.id);return st&&F.stationLessonDone&&F.stationLessonDone(st)};
+ const fresh=[...pool.filter(c=>!s(c).seen&&learnedSt(c)),...pool.filter(c=>!s(c).seen&&!learnedSt(c))];
  const later=pool.filter(c=>s(c).seen&&s(c).box<MAXBOX&&s(c).due>now).sort((a,b)=>s(a).due-s(b).due);
  const secure=pool.filter(c=>s(c).box>=MAXBOX).sort((a,b)=>s(a).last-s(b).last);
  return [...dueNow,...fresh,...later,...secure].slice(0,size).map(c=>c.id)}
 function start(topic=null,size=15){const ids=queue(topic,size);if(!ids.length)return;state.cardSession={ids,i:0,shown:false,topic,stats:{right:0,unsure:0,wrong:0},xp:0,requeued:{}};save();if(location.hash==="#karten/lernen")F.render();else location.hash="karten/lernen"}
-function rate(grade){const s=state.cardSession;if(!s||!s.shown)return;const id=s.ids[s.i],c=st(id),now=Date.now();c.seen++;c.last=now;
+function startIds(ids,meta={}){if(!ids||!ids.length)return;state.cardSession={ids:[...ids],i:0,shown:false,topic:null,stats:{right:0,unsure:0,wrong:0},xp:0,requeued:{},guided:!!meta.guided,sid:meta.sid||null,review:meta.review||null};save();if(location.hash==="#karten/lernen")F.render(true);else location.hash="karten/lernen"}
+function stationIds(sid){const s=F.stationById(sid);if(!s)return [];return [...s.cards].sort((a,b)=>(F.cardOk(a)?1:0)-(F.cardOk(b)?1:0)||(st(a).box||0)-(st(b).box||0))}
+function rate(grade){const s=state.cardSession;if(!s||!s.shown)return;const id=s.ids[s.i],wasOk=F.cardOk?F.cardOk(id):true,c=st(id),now=Date.now();c.seen++;c.last=now;if(F.credit)F.credit(wasOk?.35:.6);
  if(grade===2){c.box=Math.min(MAXBOX,c.box+1);c.right++;s.stats.right++;state.stats.cardsRight++}
- else if(grade===1){s.stats.unsure++;if(!s.requeued[id]){s.requeued[id]=1;s.ids.push(id)}}
+ else if(grade===1){s.stats.unsure++;c.unsure=(c.unsure||0)+1;if(!s.requeued[id]){s.requeued[id]=1;s.ids.push(id)}}
  else{c.box=0;c.wrong++;s.stats.wrong++;if((s.requeued[id]||0)<2){s.requeued[id]=(s.requeued[id]||0)+1;s.ids.splice(Math.min(s.ids.length,s.i+4),0,id)}}
  c.due=now+INTERVAL[grade===2?c.box:grade===1?Math.max(1,Math.min(c.box,1)):0];state.cards[id]=c;
  const x=grade===2?3:1;s.xp+=x;F.gain(x);state.stats.cardsSeen++;dl().cards++;F.touch();
- s.i++;s.shown=false;if(s.i>=s.ids.length)s.done=true;save();F.afterActivity();F.render();
+ s.i++;s.shown=false;if(s.i>=s.ids.length){s.done=true;if(s.guided&&F.guideStepDone)F.guideStepDone("cards",s.sid,!!s.review)}save();F.afterActivity();F.render();
  if(s.done&&s.stats.right>=Math.max(1,s.ids.length*.7))F.confetti(60)}
 const topicName=t=>F.topics[t].title;
-function overview(){const all=stats(),plan=F.todayPlan?F.todayPlan():null,todo=plan?Math.max(0,plan.cards-dl().cards):0;
- return `<header class="pagehead"><span class="overline purple">AKTIVES ERINNERN</span><h1>Karteikarten</h1><p>Begriffe, Definitionen, Vor- und Nachteile – genau die Wiederholungsfragen aus dem Skript. Erst selbst antworten, dann umdrehen. Was du weißt, wandert ein Fach weiter. Was hakt, kommt bald wieder.</p></header>
- <div class="cardhero panel"><div><span class="overline">${todo?"HEUTE NOCH":"HEUTIGES KARTENZIEL"}</span><h2>${todo?`${todo} Karten bis zum Tagesziel`:"Tagesziel für Karten erreicht"}</h2><p>${all.due?`${all.due} Karten sind jetzt fällig. `:""}${all.fresh?`${all.fresh} Karten hast du noch nie gesehen.`:"Du hast schon jede Karte einmal gesehen."}</p><div class="actions">${btn("cards/start","Runde starten (15 Karten)","btn primary","play")}${btn("cards/start/30","Lange Runde (30)","btn soft")}</div></div>
+function overview(){const all=stats();
+ return `<header class="pagehead"><span class="overline purple">AKTIVES ERINNERN</span><h1>Karteikarten</h1><p>Freies Üben aller ${CARDS.length} Karten – unabhängig vom Lernpfad. Erst selbst antworten, dann umdrehen. Was du weißt, wandert ein Fach weiter, was hakt, kommt bald wieder. Karten aus Stationen, deren Lektion du schon gelesen hast, kommen zuerst.</p></header>
+ <div class="cardhero panel"><div><span class="overline">FREIE KARTENRUNDE</span><h2>${all.due?`${all.due} Karten sind fällig`:"Bereit für eine Runde?"}</h2><p>${all.fresh?`${all.fresh} Karten hast du noch nie gesehen.`:"Du hast schon jede Karte einmal gesehen."}</p><div class="actions">${btn("cards/start","Runde starten (15 Karten)","btn primary","play")}${btn("cards/start/30","Lange Runde (30)","btn soft")}</div></div>
  <div class="boxes" aria-label="Lernfächer">${[["Neu",all.fresh,"fresh"],["In Arbeit",all.learning,"learn"],["Sicher",all.secure,"secure"]].map(([l,n,c])=>`<div class="${c}"><b>${n}</b><span>${l}</span></div>`).join("")}</div></div>
  <h2 class="sectionh">Nach Modul üben</h2><div class="cardtopics">${F.topics.map(t=>{const s=stats(t.id);return `<button class="cardtopic" data-act="cards/start/15/${t.id}"><span class="iconchip" style="--tint:${t.tint}">${icon(t.icon)}</span><div><b>${esc(t.title)}</b><small>${s.total} Karten · ${s.secure} sicher${s.due?` · ${s.due} fällig`:""}</small><i class="minibar"><i style="width:${Math.round(s.progress*100)}%"></i></i></div>${icon("play",15)}</button>`}).join("")}</div>
  <h2 class="sectionh">Alle Karten zum Nachlesen</h2><p class="sub">Zum Durchblättern vor der Klausur. Lernwirksamer ist aber das Abfragen oben.</p>
  ${F.topics.map(t=>`<details class="panel detailcase"><summary>${esc(t.title)} <small>${CARDS.filter(c=>c.t===t.id).length} Karten</small></summary>${CARDS.filter(c=>c.t===t.id).map(c=>`<div class="glossrow"><b>${esc(c.q)}</b><p>${esc(c.a)}</p>${F.cardSrc(c.src)}</div>`).join("")}</details>`).join("")}`}
 function session(){const s=state.cardSession;if(!s)return overview();
- if(s.done){const n=s.stats.right+s.stats.unsure+s.stats.wrong,plan=F.todayPlan?F.todayPlan():null,todo=plan?Math.max(0,plan.cards-dl().cards):0;
+ if(s.done){const n=s.stats.right+s.stats.unsure+s.stats.wrong,sta=s.sid?F.stationById(s.sid):null,open=sta?F.stationCardsOpen(sta).length:0;
   return `<header class="pagehead"><span class="overline purple">RUNDE GESCHAFFT</span><h1>${s.stats.right>=n*.8?"Stark erinnert!":s.stats.right>=n*.5?"Gut gemacht.":"Jede Wiederholung zählt."}</h1><p>${n} Antworten · +${s.xp} XP</p></header>
   <section class="panel"><div class="summarynumbers"><div><strong class="okc">${s.stats.right}</strong><span>gewusst</span></div><div><strong class="midc">${s.stats.unsure}</strong><span>unsicher</span></div><div><strong class="badc">${s.stats.wrong}</strong><span>nochmal</span></div></div>
-  <p>${todo?`Noch <b>${todo} Karten</b> bis zu deinem heutigen Kartenziel.`:"Dein Kartenziel für heute ist erfüllt. Jede weitere Karte entlastet die nächsten Tage."} Unsichere Karten kommen automatisch wieder.</p>
-  <div class="actions">${btn("cards/start","Nächste Runde","btn primary","review")}${link("home","Zum Tagesplan","btn soft","overview")}${btn("cards/end","Kartenübersicht","textlink")}</div></section>`}
- const id=s.ids[s.i],c=CARDS.find(x=>x.id===id),cs=st(id),t=F.topics[c.t];
- return `<header class="pagehead slim">${btn("cards/end","Runde beenden","textlink","back")}<div class="row evenly"><span class="overline purple">KARTE ${s.i+1} VON ${s.ids.length}</span><span class="chip">${icon("cards",14)} Fach ${Math.min(MAXBOX,cs.box)} / ${MAXBOX}</span></div><div class="segments">${s.ids.map((_,i)=>`<i class="${i<s.i?"filled":i===s.i?"current":""}"></i>`).join("")}</div></header>
+  <p>${sta&&!s.review?(open?`Noch <b>${open} ${open===1?"Begriff":"Begriffe"}</b> dieser Station sitzen nicht – die kommen gleich nochmal. Wenn es hakt: Lektion kurz nachlesen.`:sta.mods.length?"Alle Begriffe dieser Station sitzen. <b>Jetzt wird gerechnet!</b>":"Alle Begriffe dieser Station sitzen – Station geschafft!"):"Unsichere Karten kommen automatisch wieder – so wandern sie Schritt für Schritt ins Langzeitgedächtnis."}</p>
+  <div class="actions">${s.guided?btn("guide/go","Weiter im Lernpfad","btn primary big","play"):btn(s.sid?"cards/station/"+s.sid:"cards/start","Nächste Runde","btn primary","review")}${sta?link("lektion/"+sta.id,"Lektion ansehen","btn soft","book"):""}${s.guided?"":link("home","Zur Startseite","btn soft","overview")}</div></section>`}
+ const id=s.ids[s.i],c=CARDS.find(x=>x.id===id),cs=st(id),t=F.topics[c.t],cst=F.cardStation?F.cardStation(id):null,sta=s.sid?F.stationById(s.sid):null;
+ return `<header class="pagehead slim">${btn("cards/end","Runde beenden","textlink","back")}${sta&&!s.review?`<p class="guidectx">${icon("path",15)} Lernpfad · Station ${sta.n}: ${esc(sta.title)}</p>${F.stepper(sta,"cards")}`:s.review?`<p class="guidectx">${icon("review",15)} Lernpfad · ${esc(s.review)}</p>`:""}<div class="row evenly"><span class="overline purple">KARTE ${s.i+1} VON ${s.ids.length}</span><span class="chip">${icon("cards",14)} Fach ${Math.min(MAXBOX,cs.box)} / ${MAXBOX}</span></div><div class="segments">${s.ids.map((_,i)=>`<i class="${i<s.i?"filled":i===s.i?"current":""}"></i>`).join("")}</div></header>
  <article class="flash ${s.shown?"shown":""}" style="--tint:${t.tint}"><span class="flashtopic">${icon(t.icon,16)} ${esc(t.title)}</span><h2>${esc(c.q)}</h2>
- ${s.shown?`<div class="flashanswer"><p>${esc(c.a)}</p>${F.cardSrc(c.src)}</div>`:`<p class="flashtip">${icon("bulb",15)} Formuliere deine Antwort zuerst im Kopf oder laut – das Erinnern ist das eigentliche Lernen.</p>`}</article>
+ ${s.shown?`<div class="flashanswer"><p>${esc(c.a)}</p>${cst?`<a class="srclink small" href="#lektion/${cst.id}">${icon("book",13)} Erklärung: Station ${cst.n} · ${esc(cst.title)}</a>`:""}${F.cardSrc(c.src)}</div>`:`<p class="flashtip">${icon("bulb",15)} Formuliere deine Antwort zuerst im Kopf oder laut – das Erinnern ist das eigentliche Lernen.</p>`}</article>
  <div class="flashactions">${s.shown?`${btn("cards/rate/0","Nochmal","btn rate bad")}${btn("cards/rate/1","Unsicher","btn rate mid")}${btn("cards/rate/2","Gewusst","btn rate ok")}`:btn("cards/show","Antwort zeigen","btn primary wide")}</div>
  <p class="fine keys">${icon("info",14)} Tastatur: Leertaste = umdrehen · 1 = Nochmal · 2 = Unsicher · 3 = Gewusst</p>`}
 function action(act){const p=act.split("/");if(p[0]!=="cards")return false;
  if(p[1]==="start"){start(p[3]!=null?Number(p[3]):null,p[2]?Number(p[2]):15);return true}
+ if(p[1]==="station"){startIds(stationIds(p[2]),{sid:p[2]});return true}
  if(p[1]==="show"){if(state.cardSession){state.cardSession.shown=true;save();F.render()}return true}
  if(p[1]==="rate"){rate(Number(p[2]));return true}
- if(p[1]==="end"){state.cardSession=null;save();location.hash="karten";return true}return false}
+ if(p[1]==="end"){const g=state.cardSession&&state.cardSession.guided;state.cardSession=null;save();location.hash=g?"home":"karten";return true}return false}
 document.addEventListener("keydown",e=>{if(location.hash!=="#karten/lernen"||!state.cardSession||state.cardSession.done)return;if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
  if((e.key===" "||e.key==="Enter")&&!state.cardSession.shown){e.preventDefault();action("cards/show")}else if(state.cardSession.shown&&["1","2","3"].includes(e.key)){e.preventDefault();rate(Number(e.key)-1)}});
-Object.assign(F,{CARDS,cardsRemaining:remaining,cardUnits:units,cardStats:stats,cardsPage:id=>id==="lernen"?session():overview(),cardAction:action,cardStart:start});
+Object.assign(F,{CARDS,cardsRemaining:remaining,cardUnits:units,cardStats:stats,cardsPage:id=>id==="lernen"?session():overview(),cardAction:action,cardStart:start,cardStartIds:startIds});
 })();

@@ -21,9 +21,11 @@ function merge(L,R){L=L||{};R=R||{};const newer=(L.savedAt||0)>=(R.savedAt||0)?L
  out.cards={};for(const id of new Set([...Object.keys(L.cards||{}),...Object.keys(R.cards||{})]))out.cards[id]=clone(later((L.cards||{})[id],(R.cards||{})[id]));
  out.days={};for(const d of new Set([...Object.keys(L.days||{}),...Object.keys(R.days||{})]))out.days[d]=Math.max((L.days||{})[d]||0,(R.days||{})[d]||0);
  out.daylog={};for(const d of new Set([...Object.keys(L.daylog||{}),...Object.keys(R.daylog||{})])){const a=(L.daylog||{})[d],b=(R.daylog||{})[d];if(!a||!b){out.daylog[d]=clone(a||b);continue}
-  out.daylog[d]={rounds:Math.max(a.rounds||0,b.rounds||0),cards:Math.max(a.cards||0,b.cards||0),exams:[...new Set([...(a.exams||[]),...(b.exams||[])])],mods:(a.mods||[]).length>=(b.mods||[]).length?clone(a.mods||[]):clone(b.mods||[]),xp:Math.max(a.xp||0,b.xp||0),goal:!!(a.goal||b.goal),focus:Math.max(a.focus||0,b.focus||0)}}
+  out.daylog[d]={min:Math.max(a.min||0,b.min||0),st:[...new Set([...(a.st||[]),...(b.st||[])])],rounds:Math.max(a.rounds||0,b.rounds||0),cards:Math.max(a.cards||0,b.cards||0),exams:[...new Set([...(a.exams||[]),...(b.exams||[])])],mods:(a.mods||[]).length>=(b.mods||[]).length?clone(a.mods||[]):clone(b.mods||[]),xp:Math.max(a.xp||0,b.xp||0),goal:!!(a.goal||b.goal),focus:Math.max(a.focus||0,b.focus||0)}}
  out.plan={};for(const d of new Set([...Object.keys(L.plan||{}),...Object.keys(R.plan||{})])){const a=(L.plan||{})[d],b=(R.plan||{})[d];out.plan[d]=clone(!a?b:!b?a:a.exam!==b.exam?(newer===L?a:b):(a.created||0)<=(b.created||0)?a:b)}
  const res={};for(const r of [...(R.results||[]),...(L.results||[])])if(r&&r.key)res[r.key]=r;out.results=Object.values(res).sort((x,y)=>(y.finished||0)-(x.finished||0));
+ out.lessons={...(R.lessons||{})};for(const [k,v] of Object.entries(L.lessons||{}))out.lessons[k]=out.lessons[k]?Math.min(out.lessons[k],v):v;
+ const gL=L.guide||{},gR=R.guide||{};out.guide={...(newer===L?gL:gR),done:{...(gR.done||{}),...(gL.done||{})}};
  out.badges={...(R.badges||{})};for(const [k,v] of Object.entries(L.badges||{}))out.badges[k]=out.badges[k]?Math.min(out.badges[k],v):v;
  const ls=L.stats||{},rs=R.stats||{};out.stats={};for(const k of new Set([...Object.keys(ls),...Object.keys(rs)]))out.stats[k]=typeof(ls[k]??rs[k])==="boolean"?!!(ls[k]||rs[k]):Math.max(Number(ls[k])||0,Number(rs[k])||0);
  return out}
