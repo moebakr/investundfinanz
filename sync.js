@@ -24,6 +24,7 @@ function merge(L,R){L=L||{};R=R||{};const newer=(L.savedAt||0)>=(R.savedAt||0)?L
   out.daylog[d]={min:Math.max(a.min||0,b.min||0),st:[...new Set([...(a.st||[]),...(b.st||[])])],rounds:Math.max(a.rounds||0,b.rounds||0),cards:Math.max(a.cards||0,b.cards||0),exams:[...new Set([...(a.exams||[]),...(b.exams||[])])],mods:(a.mods||[]).length>=(b.mods||[]).length?clone(a.mods||[]):clone(b.mods||[]),xp:Math.max(a.xp||0,b.xp||0),goal:!!(a.goal||b.goal),focus:Math.max(a.focus||0,b.focus||0)}}
  out.plan={};for(const d of new Set([...Object.keys(L.plan||{}),...Object.keys(R.plan||{})])){const a=(L.plan||{})[d],b=(R.plan||{})[d];out.plan[d]=clone(!a?b:!b?a:a.exam!==b.exam?(newer===L?a:b):(a.created||0)<=(b.created||0)?a:b)}
  const res={};for(const r of [...(R.results||[]),...(L.results||[])])if(r&&r.key)res[r.key]=r;out.results=Object.values(res).sort((x,y)=>(y.finished||0)-(x.finished||0));
+ out.settings={...(newer.settings||{})};const td=Math.max((L.settings||{}).tourDone||0,(R.settings||{}).tourDone||0);if(td)out.settings.tourDone=td;
  out.lessons={...(R.lessons||{})};for(const [k,v] of Object.entries(L.lessons||{}))out.lessons[k]=out.lessons[k]?Math.min(out.lessons[k],v):v;
  const gL=L.guide||{},gR=R.guide||{};out.guide={...(newer===L?gL:gR),done:{...(gR.done||{}),...(gL.done||{})}};
  out.badges={...(R.badges||{})};for(const [k,v] of Object.entries(L.badges||{}))out.badges[k]=out.badges[k]?Math.min(out.badges[k],v):v;

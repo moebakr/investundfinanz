@@ -105,3 +105,15 @@ a.profile{color:inherit}a.profile:hover b{text-decoration:underline}
 .lessonfoot p{flex:1 1 240px}.lessonfoot .actions{flex:0 0 auto}.btn.big,.btn.huge{white-space:nowrap}
 .lessonfoot .actions,.lessonfoot .btn,.btn.huge{min-width:max-content}.formula .fl,.fmini code .fl{display:block}
 .btn{overflow-wrap:normal;hyphens:none}.btn.big,.btn.primary,.btn.dark{min-width:max-content}@media(max-width:420px){.btn.big,.btn.primary,.btn.dark{min-width:0;white-space:normal}}
+/* ===== Einführungstour ===== */
+.tour{position:fixed;inset:0;z-index:60}.tourshade{position:absolute;inset:0;background:transparent}.tourshade.dim{background:#1d1626a6;transition:background .25s}
+.tourspot{position:fixed;border-radius:16px;box-shadow:0 0 0 9999px #1d1626a6,0 0 0 3px #ffe1ce;pointer-events:none;transition:left .3s ease,top .3s ease,width .3s ease,height .3s ease,opacity .2s}
+.tourcard{position:fixed;background:#fff;border-radius:20px;padding:20px 20px 16px;box-shadow:0 24px 60px -20px #0008;outline:none;transition:left .3s ease,top .3s ease;max-height:calc(100vh - 24px);overflow:auto}.tourcard.center{box-shadow:0 30px 80px -20px #000a}
+.tourx{position:absolute;top:10px;right:10px;background:transparent;border-radius:9px;padding:6px;color:#7a7484}.tourx:hover{background:#f3f1f6}
+.tourstep{display:inline-flex;align-items:center;gap:6px;font-size:.72rem;font-weight:750;letter-spacing:.08em;text-transform:uppercase;color:#6a5a8a}
+.tourcard h2{font-size:1.3rem;letter-spacing:-.04em;margin:8px 28px 8px 0;color:#2d2934}.tourbody{font-size:.94rem;line-height:1.55;color:#46424d}.tourbody ol,.tourbody ul{margin:6px 0 0;padding-left:1.25rem}.tourbody li{margin:5px 0}.tourfine{font-size:.82rem;color:var(--muted);margin-top:10px!important}
+.tourdots{display:flex;gap:5px;margin:14px 0 12px}.tourdots i{height:5px;flex:1;border-radius:9px;background:#ece9f1}.tourdots .past{background:#c9bce2}.tourdots .on{background:#58468d}
+.touractions{display:flex;justify-content:space-between;align-items:center;gap:10px}.touractions .btn{min-height:42px}
+.helpline{justify-content:center;align-items:center;margin-top:26px}.helpline .textlink{min-height:0;padding:0}
+@media(prefers-reduced-motion:reduce){.tourspot,.tourcard{transition:none}}
+.tourspot{transition:left .18s ease,top .18s ease,width .18s ease,height .18s ease,opacity .15s}.tourcard{transition:left .18s ease,top .18s ease}
